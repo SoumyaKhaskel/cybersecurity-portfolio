@@ -2,10 +2,10 @@
   color-scheme: light;
   --paper: #F4E8DD;
   --surface: #E6D7BE;
-  --ink: #2E2A22;
-  --muted: #62594F;
+  --ink: #321B22;
+  --muted: #68545A;
   --rule: #CFC1A8;
-  --accent: #6B442F;
+  --accent: #6B1F35;
   --serif: "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: "Segoe UI", Arial, sans-serif;
   --content: 1180px;
@@ -212,6 +212,14 @@ h1 {
 .proof-days { text-align: center; }
 .proof-days strong { color: var(--accent); font: clamp(3.6rem, 8vw, 6rem)/0.98 var(--serif); letter-spacing: -0.045em; }
 .proof-days span { font: 1.1rem/1.3 var(--serif); color: var(--ink); }
+
+.latest-work { padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 5vw, 4.5rem); }
+.latest-work-panel { padding: clamp(2rem, 5vw, 3.75rem) 1.25rem; border-block: 1px solid var(--rule); background: var(--surface); text-align: center; }
+.latest-work-kicker { margin: 0 0 0.55rem; color: var(--accent); font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.latest-work h2 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.8rem); line-height: 1.05; letter-spacing: -0.04em; }
+.latest-work-image { width: min(100%, 560px); margin: 1.35rem auto 0; border: 0; overflow: visible; }
+.latest-work-image img { height: auto; object-fit: contain; background: transparent; filter: drop-shadow(0 14px 24px rgb(50 27 34 / 20%)); }
+.latest-work-copy { max-width: 36rem; margin: 0.85rem auto 1.25rem; color: var(--muted); }
 
 .intro-section {
   display: grid;
