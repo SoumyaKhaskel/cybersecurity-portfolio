@@ -153,7 +153,8 @@ h1 {
   font: clamp(1.35rem, 2.3vw, 2rem)/1.28 var(--serif);
 }
 
-.hero-summary { max-width: 34rem; margin-bottom: 1.7rem; color: var(--muted); }
+.hero-summary { max-width: 34rem; margin-bottom: 0.65rem; color: var(--muted); }
+.hero-availability { max-width: 34rem; margin: 0 0 1.7rem; color: var(--accent); font-size: 0.9rem; font-weight: 600; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.4rem; }
 
 .button {
