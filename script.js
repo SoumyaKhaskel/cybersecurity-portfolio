@@ -87,3 +87,58 @@ imageDialog?.querySelector("[data-zoom-reset]")?.addEventListener("click", () =>
 imageDialog?.addEventListener("click", (event) => {
   if (event.target === imageDialog) imageDialog.close();
 });
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!prefersReducedMotion) {
+  const heroTargets = document.querySelectorAll(".hero-copy > *, .hero-visual");
+  heroTargets.forEach((element, index) => {
+    element.classList.add("hero-enter");
+    element.style.setProperty("--hero-delay", `${index * 110}ms`);
+  });
+  document.documentElement.classList.add("has-hero-motion");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      heroTargets.forEach((element) => element.classList.add("is-in"));
+    });
+  });
+}
+
+if ("IntersectionObserver" in window && !prefersReducedMotion) {
+  const revealTargets = document.querySelectorAll([
+    ".latest-work-panel",
+    ".proof-item",
+    ".intro-section > *",
+    ".content-section > .section-heading",
+    ".skill-group",
+    "#work > .section-heading",
+    ".project-row",
+    "#experience > .section-heading",
+    ".timeline-entry",
+    "#education > .section-heading",
+    ".education-list article",
+    "#credentials > .section-heading",
+    ".credential-group-title",
+    ".credential-row",
+    ".writing-section > .section-heading",
+    ".writing-group",
+    ".writing-profiles",
+    ".contact-section > *",
+    ".footer-links a"
+  ].join(","));
+
+  revealTargets.forEach((element, index) => {
+    element.classList.add("scroll-reveal");
+    element.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 70}ms`);
+  });
+
+  document.documentElement.classList.add("has-scroll-reveal");
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-revealed");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
+
+  revealTargets.forEach((element) => revealObserver.observe(element));
+}

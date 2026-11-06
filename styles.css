@@ -192,7 +192,20 @@ h1 {
   object-position: center;
   background: transparent;
 }
+.hero-visual .hero-monitor-crop { animation: monitor-float 7s ease-in-out 900ms infinite; }
 .hero-visual figcaption { margin-top: 0.55rem; color: var(--muted); letter-spacing: 0.07em; text-align: center; }
+
+.has-hero-motion .hero-enter {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 720ms ease var(--hero-delay, 0ms), transform 720ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--hero-delay, 0ms);
+}
+.has-hero-motion .hero-enter.is-in { opacity: 1; transform: translateY(0); }
+
+@keyframes monitor-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
 
 .proof-strip {
   display: flex;
@@ -243,6 +256,7 @@ h1 {
 .footer-links a:nth-child(3) svg, .footer-links a:nth-child(6) svg { width: 42px; height: 26px; }
 
 .section-rule { border-top: 1px solid var(--rule); }
+#work.section-rule, #experience.section-rule { border-top: 0; }
 .content-section, .education-section, .writing-section { padding-block: clamp(3.5rem, 7vw, 6rem); }
 .section-heading { max-width: 760px; margin-bottom: 2.25rem; }
 .section-heading h2, .contact-section h2 { margin: 0.55rem 0 0.5rem; font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.05; letter-spacing: -0.04em; }
@@ -417,7 +431,30 @@ h1 {
   .footer-links { gap: 0.8rem; }
 }
 
+.has-scroll-reveal .scroll-reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  transition: opacity 680ms ease var(--reveal-delay, 0ms), transform 680ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--reveal-delay, 0ms);
+}
+
+.has-scroll-reveal .scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.has-scroll-reveal .scroll-reveal img {
+  transform: scale(1.025);
+  transition: transform 760ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.has-scroll-reveal .scroll-reveal.is-revealed img { transform: scale(1); }
+.has-scroll-reveal .scroll-reveal.is-revealed .image-zoom-trigger:hover img { transform: scale(1.035); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .hero-visual .hero-monitor-crop { animation: none; }
+  .has-hero-motion .hero-enter { opacity: 1; transform: none; transition: none; }
+  .has-scroll-reveal .scroll-reveal { opacity: 1; transform: none; transition: none; }
+  .has-scroll-reveal .scroll-reveal img { transform: none; transition: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
