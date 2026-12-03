@@ -414,6 +414,15 @@ section.block { padding-block: clamp(4rem, 8vw, 6.5rem); }
 
 @media (max-width: 760px) {
   .theme-toggle { order: 2; } .menu-toggle { order: 3; }
+  .site-header .wrap { gap: .75rem; }
+  .wordmark { flex-shrink: 0; gap: .45rem; font-size: 1.12rem; }
+  .wordmark img { width: 34px; height: 34px; }
+  .theme-toggle { width: 38px; height: 38px; }
+}
+@media (max-width: 380px) {
+  /* Narrowest phones: icon-only menu button so the full name always fits */
+  .menu-toggle > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .menu-toggle { padding: .6rem .2rem; }
 }
 
 /* ---------- Reduced motion: the footer switch wins; otherwise follow the OS ---------- */
