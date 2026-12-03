@@ -7,13 +7,27 @@
   <meta name="description" content="Soumya Khaskel, cybersecurity engineering across DevSecOps, cloud infrastructure, and AI security.">
   <link rel="icon" type="image/png" href="assets/images/brand/favicon.png?v=1">
   <title>Soumya Khaskel | Cybersecurity Engineer</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Soumya Khaskel | Cybersecurity Engineer">
+  <meta property="og:description" content="Security Engineer at Turium AI. AI security, cloud security, product security and DevSecOps.">
+  <meta property="og:image" content="assets/images/brand/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Soumya Khaskel, Security Engineer at Turium AI">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
-    /* Play the logo intro once per browser session, and never for visitors who prefer reduced motion. */
+    /* Before first paint: apply the saved theme and animation choice, then decide on the intro. */
     (function () {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var root = document.documentElement, theme = null, motion = null;
+      try { theme = localStorage.getItem("sk-theme"); motion = localStorage.getItem("sk-motion"); } catch (e) {}
+      if (theme !== "dark" && theme !== "light") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.setAttribute("data-theme", theme);
+      if (motion === "on" || motion === "off") root.classList.add("motion-" + motion);
+      var still = motion === "off" || (motion !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (still) return;
       var seen = false;
       try { seen = sessionStorage.getItem("sk-intro") === "1"; sessionStorage.setItem("sk-intro", "1"); } catch (e) {}
-      if (!seen) document.documentElement.classList.add("has-intro");
+      if (!seen) root.classList.add("has-intro");
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
@@ -34,6 +48,10 @@
   <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
     <a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#credentials">Credentials</a><a href="#contact">Contact</a>
   </nav>
+  <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+  </button>
 </div></header>
 
 <main id="main">
@@ -41,7 +59,8 @@
 <section class="hero wrap" id="top" aria-labelledby="hero-title">
   <div>
     <p class="eyebrow rv">Cybersecurity Engineer <span aria-hidden="true">/</span> India</p>
-    <h1 class="rv" id="hero-title" style="--d:80ms">Soumya<br>Khaskel</h1>
+    <h1 class="kinetic" id="hero-title" aria-label="Soumya Khaskel">Soumya<br>Khaskel</h1>
+    <p class="roles rv" style="--d:120ms"><span>Focus</span><span class="roles-window" aria-hidden="true"><span class="roles-list"><span>AI security</span><span>Cloud security</span><span>Product security</span><span>DevSecOps</span><span>Security operations</span><span>AI security</span></span></span><span class="sr-only">AI security, cloud security, product security, DevSecOps and security operations</span></p>
     <p class="lead rv" style="--d:160ms">Security engineering across AI systems, cloud, and delivery.</p>
     <p class="hero-summary muted rv" style="--d:240ms">I build and investigate practical security workflows across AI security, product security, security operations, infrastructure, and DevOps.</p>
     <p class="status lg rv" style="--d:320ms"><span class="status-dot" aria-hidden="true"></span>Currently Security Engineer at Turium AI</p>
@@ -311,6 +330,7 @@
     <a href="https://x.com/SoumyaFury7k" target="_blank" rel="noopener noreferrer" aria-label="X profile" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 17.9h1.7L7.3 4H5.5z"/></svg></a>
     <a class="wide" href="https://tryhackme.com/p/soumyakhaskel21" target="_blank" rel="noopener noreferrer" aria-label="TryHackMe profile" title="TryHackMe"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="1.5" y="2" width="37" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><text x="20" y="17" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1">THM</text></svg></a>
   </nav>
+  <button class="motion-toggle" type="button" id="motion-toggle" aria-pressed="true"><span class="knob" aria-hidden="true"></span><span data-motion-label>Animations on</span></button>
 </footer>
 
 <dialog class="image-dialog" id="image-dialog" aria-label="Expanded portfolio image">

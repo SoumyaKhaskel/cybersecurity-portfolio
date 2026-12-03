@@ -1,13 +1,72 @@
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
+  const osReduce = matchMedia("(prefers-reduced-motion: reduce)");
+  /* Motion is allowed unless the footer switch says off, or the OS asks for less and the switch hasn't said on. */
+  const motionOK = () => root.classList.contains("motion-on") || (!root.classList.contains("motion-off") && !osReduce.matches);
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* ---- Theme toggle ---- */
+  const themeBtn = document.getElementById("theme-toggle"), themeMeta = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    themeMeta?.setAttribute("content", t === "dark" ? "#171012" : "#FBF7F2");
+  }
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    store("sk-theme", next);
+    if (motionOK() && document.startViewTransition) document.startViewTransition(() => applyTheme(next));
+    else applyTheme(next);
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    let saved = null; try { saved = localStorage.getItem("sk-theme"); } catch (err) {}
+    if (!saved) applyTheme(e.matches ? "dark" : "light");
+  });
+
+  /* ---- Animations switch ---- */
+  const motionBtn = document.getElementById("motion-toggle"), motionLabel = motionBtn.querySelector("[data-motion-label]");
+  function syncMotion() { const on = motionOK(); motionBtn.setAttribute("aria-pressed", String(on)); motionLabel.textContent = on ? "Animations on" : "Animations off"; }
+  syncMotion();
+  motionBtn.addEventListener("click", () => {
+    const on = !motionOK();
+    root.classList.toggle("motion-on", on); root.classList.toggle("motion-off", !on);
+    store("sk-motion", on ? "on" : "off"); syncMotion();
+    if (on) document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
+  });
+  osReduce.addEventListener("change", syncMotion);
+
+  /* ---- Kinetic name: letters rise in, word by word ---- */
+  const title = document.getElementById("hero-title");
+  let n = 0;
+  const parts = [...title.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent.trim()).filter(Boolean);
+  title.textContent = "";
+  parts.forEach((word, wi) => {
+    if (wi) title.append(document.createElement("br"));
+    const w = document.createElement("span"); w.className = "word"; w.setAttribute("aria-hidden", "true");
+    for (const c of word) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.style.setProperty("--i", n++); w.append(s); }
+    title.append(w);
+  });
+  const playName = () => title.classList.add("go");
+
+  /* ---- Rotating focus line ---- */
+  const roles = document.querySelector(".roles-list");
+  if (roles) {
+    const count = roles.children.length - 1; let ri = 0;
+    setInterval(() => {
+      if (!motionOK() || document.hidden) return;
+      ri++; roles.style.transform = `translateY(${-ri * 1.5}em)`;
+      if (ri === count) setTimeout(() => { roles.classList.add("jump"); ri = 0; roles.style.transform = ""; void roles.offsetWidth; roles.classList.remove("jump"); }, 650);
+    }, 2600);
+  }
 
   /* ---- Intro ---- */
   const intro = document.getElementById("intro");
-  const endIntro = () => { document.documentElement.classList.remove("has-intro"); intro?.remove(); };
-  if (document.documentElement.classList.contains("has-intro")) {
+  const endIntro = () => { if (!intro?.isConnected && !root.classList.contains("has-intro")) return; root.classList.remove("has-intro"); intro?.remove(); playName(); };
+  if (root.classList.contains("has-intro")) {
     intro.addEventListener("click", endIntro);
     setTimeout(endIntro, 2350);
-  } else intro?.remove();
+  } else { intro?.remove(); playName(); }
 
   /* ---- Mobile menu ---- */
   const menuButton = document.querySelector(".menu-toggle");
@@ -38,7 +97,7 @@
   addEventListener("resize", onScroll); onScroll();
 
   /* ---- Reveal on scroll ---- */
-  if (reduce || !("IntersectionObserver" in window)) document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
+  if (!motionOK() || !("IntersectionObserver" in window)) document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
   else {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .1, rootMargin: "0px 0px -5% 0px" });
     document.querySelectorAll(".rv").forEach(el => io.observe(el));
@@ -50,7 +109,7 @@
   const calcDays = () => { const now = new Date(); return Math.max(0, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(2023, 7, 19)) / 864e5)); };
   const target = calcDays();
   days.textContent = fmt(target);
-  if (!reduce && "IntersectionObserver" in window) {
+  if (motionOK() && "IntersectionObserver" in window) {
     new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect();
       const t0 = performance.now();
       (function tick(t) { const k = Math.min(1, (t - t0) / 1400); days.textContent = fmt(Math.round(target * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tick); })(t0);
@@ -64,17 +123,65 @@
     g.style.setProperty("--mx", `${e.clientX - r.left}px`); g.style.setProperty("--my", `${e.clientY - r.top}px`);
   }, { passive: true });
 
-  /* ---- Image dialog (event delegation, so cloned cards work too) ---- */
+  /* ---- Image dialog: the clicked image grows into the viewer (View Transitions), with a plain fallback ---- */
   const dialog = document.getElementById("image-dialog"), dImg = document.getElementById("dialog-image");
-  let zoom = 1;
-  document.addEventListener("click", e => {
-    const t = e.target.closest("[data-zoom-image]"); if (!t) return;
-    dImg.src = t.dataset.zoomImage; dImg.alt = t.querySelector("img")?.alt ?? "Expanded portfolio image";
-    zoom = 1; dImg.style.setProperty("--zoom", zoom); dialog.showModal();
-  });
+  let zoom = 1, fromImg = null;
+  const canMorph = () => motionOK() && typeof document.startViewTransition === "function";
+  const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  function showImage(src, alt) { dImg.src = src; dImg.alt = alt; zoom = 1; dImg.style.setProperty("--zoom", zoom); if (!dialog.open) dialog.showModal(); }
+  async function openImage(t) {
+    const src = t.dataset.zoomImage, thumb = t.querySelector("img"), alt = thumb?.alt || "Expanded portfolio image";
+    if (!canMorph() || !thumb || !visible(thumb)) { fromImg = null; showImage(src, alt); return; }
+    const pre = new Image(); pre.src = src;
+    try { await pre.decode(); } catch (e) {}
+    fromImg = thumb; thumb.style.viewTransitionName = "zoom-img";
+    const vt = document.startViewTransition(() => { thumb.style.viewTransitionName = ""; dImg.style.viewTransitionName = "zoom-img"; showImage(src, alt); });
+    vt.finished.finally(() => { dImg.style.viewTransitionName = ""; });
+  }
+  function closeImage() {
+    if (!dialog.open) return;
+    const back = fromImg; fromImg = null;
+    if (!canMorph() || !back || !back.isConnected || !visible(back)) { dialog.close(); return; }
+    dImg.style.viewTransitionName = "zoom-img";
+    const vt = document.startViewTransition(() => { dImg.style.viewTransitionName = ""; back.style.viewTransitionName = "zoom-img"; dialog.close(); });
+    vt.finished.finally(() => { back.style.viewTransitionName = ""; });
+  }
+  document.addEventListener("click", e => { const t = e.target.closest("[data-zoom-image]"); if (t) openImage(t); });
   dialog.querySelectorAll("[data-zoom-step]").forEach(b => b.addEventListener("click", () => { zoom = Math.min(2.4, Math.max(.8, zoom + Number(b.dataset.zoomStep))); dImg.style.setProperty("--zoom", zoom); }));
   dialog.querySelector("[data-zoom-reset]").addEventListener("click", () => { zoom = 1; dImg.style.setProperty("--zoom", zoom); });
-  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  dialog.querySelector("form").addEventListener("submit", e => { e.preventDefault(); closeImage(); });
+  dialog.addEventListener("cancel", e => { e.preventDefault(); closeImage(); });
+  dialog.addEventListener("click", e => { if (e.target === dialog) closeImage(); });
+
+  /* ---- Desktop only: cards tilt toward the pointer, buttons lean toward it and ripple on press ---- */
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const TILT = ".pcard, .ccard, .job, .skill, .edu, .billboard", MAGNET = ".btn, .row-controls button, .footer-links a, .theme-toggle, .motion-toggle";
+  let tilted = null, pulled = null;
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || !finePointer.matches || !motionOK()) return;
+    const card = e.target.closest?.(TILT);
+    if (tilted && tilted !== card) { tilted.style.rotate = ""; tilted = null; }
+    if (card && !card.inert) {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      const mag = Math.hypot(x, y);
+      card.style.rotate = mag ? `${-y / mag} ${x / mag} 0 ${Math.min(1, mag * 2) * 5}deg` : ""; tilted = card;
+    }
+    const b = e.target.closest?.(MAGNET);
+    if (pulled && pulled !== b) { pulled.style.translate = ""; pulled = null; }
+    if (b) {
+      const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const k = v => Math.max(-8, Math.min(8, v * .3));
+      b.style.translate = `${k(dx)}px ${k(dy)}px`; pulled = b;
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { if (tilted) tilted.style.rotate = ""; if (pulled) pulled.style.translate = ""; tilted = pulled = null; });
+  document.addEventListener("pointerdown", e => {
+    if (!motionOK()) return;
+    const b = e.target.closest?.(MAGNET); if (!b) return;
+    const r = b.getBoundingClientRect(), dot = document.createElement("span");
+    dot.className = "ripple"; dot.style.left = `${e.clientX - r.left}px`; dot.style.top = `${e.clientY - r.top}px`;
+    b.append(dot); dot.addEventListener("animationend", () => dot.remove());
+  });
 
   /* ---- Rotating rows: glide one card left, hold 3 s, repeat (infinite loop) ---- */
   const DWELL = 3000, GLIDE = 850;
@@ -131,8 +238,8 @@
         target = [...s].reverse().find(x => x < from - 2);
       }
       if (target === undefined) return;
-      if (!looping) { setActive(target); vp.scrollTo({ left: target, behavior: reduce ? "auto" : "smooth" }); return; }
-      if (reduce) { pos = wrap(target); vp.scrollLeft = pos; setActive(pos, true); return; }
+      if (!looping) { setActive(target); vp.scrollTo({ left: target, behavior: motionOK() ? "smooth" : "auto" }); return; }
+      if (!motionOK()) { pos = wrap(target); vp.scrollLeft = pos; setActive(pos, true); return; }
       setActive(target);
       const t0 = performance.now(); animating = true;
       (function anim(t) {
@@ -150,7 +257,7 @@
     function tick(now) {
       const held = holds.size || !onScreen || document.hidden || dialog.open;
       if (held) nextAt = Math.max(nextAt, now + DWELL);
-      else if (looping && !reduce && !animating && now >= nextAt) { go(1); nextAt = now + GLIDE + DWELL; }
+      else if (looping && motionOK() && !animating && now >= nextAt) { go(1); nextAt = now + GLIDE + DWELL; }
       requestAnimationFrame(tick);
     }
 
@@ -192,7 +299,7 @@
     const cards = [...credRow.querySelectorAll(".ccard")];
     cards.forEach(c => { c.hidden = !(f === "all" || c.dataset.cat === f); c.classList.remove("pop"); });
     const shown = cards.filter(c => !c.hidden && !c.classList.contains("is-clone"));
-    if (!reduce) { void credRow.offsetWidth; cards.filter(c => !c.hidden).forEach((c, i) => { c.style.animationDelay = `${Math.min(i, 6) * 50}ms`; c.classList.add("pop"); }); }
+    if (motionOK()) { void credRow.offsetWidth; cards.filter(c => !c.hidden).forEach((c, i) => { c.style.animationDelay = `${Math.min(i, 6) * 50}ms`; c.classList.add("pop"); }); }
     label.textContent = f === "all" ? "All credentials" : btn.textContent;
     count.textContent = `${shown.length} item${shown.length === 1 ? "" : "s"}`;
     credRow.querySelector(".row-viewport").scrollLeft = 0;
