@@ -65,7 +65,7 @@
   const endIntro = () => { if (!intro?.isConnected && !root.classList.contains("has-intro")) return; root.classList.remove("has-intro"); intro?.remove(); playName(); };
   if (root.classList.contains("has-intro")) {
     intro.addEventListener("click", endIntro);
-    setTimeout(endIntro, 2350);
+    setTimeout(endIntro, 4400);
   } else { intro?.remove(); playName(); }
 
   /* ---- Mobile menu ---- */
